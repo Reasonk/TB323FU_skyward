@@ -1,0 +1,15 @@
+on post-fs
+    restorecon /system/bin/logd
+    start logd
+
+service logd /system/bin/logd
+    disabled
+    seclabel u:r:logd:s0
+    user root
+    group root
+    socket logd stream 0666 root root
+    socket logdr seqpacket 0666 root root
+    socket logdw dgram+passcred 0222 root root
+    file /dev/kmsg w
+    file /proc/kmsg r
+    capabilities SYSLOG AUDIT_CONTROL SETGID SETUID

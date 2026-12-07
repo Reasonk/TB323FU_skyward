@@ -1,0 +1,12 @@
+# The stock service belongs to early_hal, which recovery init does not start.
+on post-fs
+    restorecon /system/bin/hw/android.hardware.boot-service.qti.recovery
+    start vendor.boot-qti
+
+    # Use the narrowed labels even if a uevent initialized these nodes earlier.
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005a/leds/vibrator_l/gain
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005a/leds/vibrator_l/duration
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005a/leds/vibrator_l/activate
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005b/leds/vibrator_r/gain
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005b/leds/vibrator_r/duration
+    restorecon /sys/devices/platform/soc/ac0000.qcom,qupv3_1_geni_se/a98000.i2c/i2c-6/6-005b/leds/vibrator_r/activate

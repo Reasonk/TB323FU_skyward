@@ -1,0 +1,4 @@
+# Create writable runtime storage before the recovery service starts.
+on post-fs
+    mkdir /skyward/run 0755 root root
+    mount tmpfs tmpfs /skyward/run nosuid nodev mode=0755

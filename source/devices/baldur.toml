@@ -1,0 +1,74 @@
+# Lenovo Legion Tab / Y700 Gen 5 (TB323FU, board "baldur", SM8850 "kaanapali").
+
+[device]
+codename = "baldur"
+brand = "Lenovo"
+model = "Lenovo Y700 Gen5"
+ab = true
+soc = { hans = "第五代骁龙®8至尊版移动平台", hant = "Snapdragon® 8 Elite Gen 5 行動平台", en = "Snapdragon® 8 Elite Gen 5 Mobile Platform" }
+
+[display]
+width = 1904
+height = 3040
+density = 440
+diagonal = 8.8
+# RoundedCorners in the stock DisplayDeviceInfo: 22 px.
+corner_radius = 22
+
+[modules]
+sources = ["vendor_boot", "vendor_dlkm", "vendor", "system_dlkm"]
+# The touchscreen (Novatek nvt_36xxx, whose NVTCapacitiveTouchScreen reports
+# touches itself), and the drivers the SPU — the secure world the SPU
+# gatekeeper and the SPU key service are in — is reached through.
+load = [
+  "nvt_36xxx",
+  "qcom_spss",
+  "qcom_glink_spss",
+  "spcom",
+  "spss_utils",
+]
+
+# The processor and radio firmware the phone's drivers ask for is on the
+# modem partition, which the phone mounts at /vendor/firmware_mnt and its
+# own recovery leaves unmounted.
+[firmware]
+partition = "modem"
+
+# The persist partition (the secure world's own files, among them what the
+# key service needs) and the spunvm partition (the SPU's storage), which the
+# phone's own init mounts before the SPU's programs start.
+[partitions]
+mounted = ["persist", "spunvm"]
+
+# What the phone's own init runs once the system has finished starting, as
+# the user and in the groups its init script on the phone gives it.
+[[service]]
+path = "/vendor/bin/sh"
+args = ["/vendor/bin/init.kernel.post_boot.sh"]
+libraries = ["/system/lib64", "/vendor/lib64"]
+oneshot = true
+user = "root"
+groups = ["root", "system", "wakelock", "graphics"]
+
+[backup]
+efs = ["modemst1", "modemst2", "fsg", "fsc", "persist"]
+data_skipped = [
+  "vendor/tzstorage",
+  "vendor/qtee",
+  "vendor/misc/qsee",
+  "vendor/spu",
+]
+
+# Where the phone's own programs keep logs in the data partition.
+[wipe]
+logs = [
+  "/data/miuilog",
+  "/data/vendor/diag",
+  "/data/vendor/bsplog",
+  "/data/vendor/log",
+  "/data/vendor/ramdump",
+  "/data/vendor/ramdump_ssr",
+  "/data/vendor/ssrdump",
+  "/data/vendor/tombstones",
+  "/data/vendor/wlan_logs",
+]

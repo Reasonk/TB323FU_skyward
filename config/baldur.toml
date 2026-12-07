@@ -1,0 +1,39 @@
+# First-boot profile for Lenovo's TB323FU (baldur_prc_wifi).
+# Stock vendor_boot's modules.load.recovery brings up msm_drm and nvt_36xxx.
+
+[device]
+codename = "baldur"
+brand = "Lenovo"
+model = "Lenovo Y700 Gen5"
+soc = { hans = "第五代骁龙®8至尊版移动平台", hant = "Snapdragon® 8 Elite Gen 5 行動平台", en = "Snapdragon® 8 Elite Gen 5 Mobile Platform" }
+ab = true
+
+[display]
+width = 1904
+height = 3040
+density = 440
+diagonal = 8.8
+
+# TB323FU recovery panel backlight limit.
+backlight_normal_max = 4095
+# The LCD needs its display pipeline disabled for full blanking. Skip doze
+# and keep the system awake so display resume can be tested independently.
+direct_display_power = true
+keep_system_awake = true
+backlight_power_control = true
+
+# Lenovo's AW86937 drivers expose timed feedback through the LED class.
+[led_haptics]
+motors = ["/sys/class/leds/vibrator_l", "/sys/class/leds/vibrator_r"]
+strength = { lightest = 0.25, strongest = 0.55 }
+
+[modules]
+sources = ["vendor_boot", "vendor_dlkm", "vendor"]
+
+[backup]
+efs = ["modemst1", "modemst2", "fsg", "fsc", "persist"]
+data_skipped = [
+    "vendor/tzstorage",
+    "vendor/qtee",
+    "vendor/misc/qsee",
+]

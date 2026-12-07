@@ -1,0 +1,37 @@
+# The probe checks both mounts before the local Recovery terminal can start services.
+on property:sys.skyward.baldur.keymint=1
+    mkdir /mnt/vendor/spunvm 0770 system system
+    mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm ro nosuid nodev noatime context=u:object_r:vendor_spunvm_file:s0
+
+service vendor.spdaemon /vendor/bin/spdaemon
+    disabled
+    oneshot
+    user system
+    group system
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+service vendor.sec_nvm /vendor/bin/sec_nvm
+    disabled
+    oneshot
+    user system
+    group system
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+# Keep the stock devices and labels when switching to a writable mount.
+on property:sys.skyward.baldur.spss_storage=1 && property:sys.skyward.baldur.keymint=1
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist remount rw noatime nosuid nodev
+    mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm remount rw noatime nosuid nodev
+
+on property:sys.skyward.baldur.spss_probe=1 && property:sys.skyward.baldur.keymint=1 && property:sys.skyward.baldur.spss_storage=1
+    start vendor.spdaemon
+    start vendor.sec_nvm
+
+service vendor.spu_weaver /vendor/bin/hw/android.hardware.weaver-service-spu-qti
+    disabled
+    oneshot
+    user system
+    group system drmrpc
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+on property:sys.skyward.baldur.weaver_config=1 && property:sys.skyward.baldur.spss_storage=1 && property:sys.skyward.baldur.spss_probe=1
+    start vendor.spu_weaver

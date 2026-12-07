@@ -1,0 +1,11 @@
+sepolicy
+plat_file_contexts
+plat_property_contexts
+system_ext_file_contexts
+system_ext_property_contexts
+system_ext_service_contexts
+vendor_file_contexts
+vendor_property_contexts
+vendor_service_contexts
+system/etc/init/hw/init.rc
+system/etc/ueventd.rc

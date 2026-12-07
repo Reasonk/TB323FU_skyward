@@ -1,0 +1,50 @@
+# Use the installed Lenovo vendor services in their stock SELinux domains.
+service vendor.qseecomd /vendor/bin/qseecomd
+    disabled
+    user root
+    group root drmrpc
+    socket notify-topology stream 0660 system drmrpc
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+service vendor.minkdaemon /vendor/bin/hlosminkdaemon
+    disabled
+    user system
+    group system oem_2912 wakelock
+    capabilities WAKE_ALARM BLOCK_SUSPEND
+    socket ssgtzd stream 0660 system oem_2912
+    socket hlos_mink_opener stream 0660 system system
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+service vendor.keymint /vendor/bin/hw/android.hardware.security.onekeymint-service-qti
+    disabled
+    user system
+    group system drmrpc
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+service vendor.kernel-post-boot /vendor/bin/sh /vendor/bin/init.kernel.post_boot.sh
+    disabled
+    oneshot
+    user root
+    group root system wakelock graphics
+    setenv LD_LIBRARY_PATH /system/lib64:/vendor/lib64
+
+on property:sys.skyward.baldur.keymint=1
+    chown system drmrpc /dev/smcinvoke
+    chmod 0660 /dev/smcinvoke
+    chown system drmrpc /dev/qsee_ipc_irq_spss
+    chmod 0660 /dev/qsee_ipc_irq_spss
+    restorecon /dev/0:0:0:0
+    chown system system /dev/dma_heap/qcom,qseecom
+    chmod 0444 /dev/dma_heap/qcom,qseecom
+    chown system system /dev/dma_heap/qcom,qseecom-ta
+    chmod 0444 /dev/dma_heap/qcom,qseecom-ta
+    chown system system /dev/0:0:0:49476
+    chmod 0600 /dev/0:0:0:49476
+    mkdir /mnt/vendor/persist 0771 system system
+    # Read the existing TEE state without replaying the persist journal.
+    mount ext4 /dev/block/bootdevice/by-name/persist /mnt/vendor/persist ro nosuid nodev noatime noload
+    mount vfat /dev/block/bootdevice/by-name/modem${ro.boot.slot_suffix} /vendor/firmware_mnt ro nosuid nodev shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:firmware_file:s0
+    start vendor.kernel-post-boot
+    start vendor.qseecomd
+    start vendor.minkdaemon
+    start vendor.keymint
