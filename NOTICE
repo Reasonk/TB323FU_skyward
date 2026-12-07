@@ -1,0 +1,12 @@
+This repository holds a device port (patches, configuration and extracted
+device data) for Lenovo Y700 Gen5 (TB323FU), built on skyward:
+
+    https://github.com/kirklin/skyward
+
+source/ derives from skyward v0.5.2. Keep the upstream LICENSE file here and
+follow its terms. avbtool.py is from the Android Open Source Project
+(Apache-2.0). testkey.pem is the AOSP public test key, used only to sign
+images for unlocked devices.
+
+payload/ was extracted from a recovery image a third party built for this
+device; credit that work when publishing this port.
